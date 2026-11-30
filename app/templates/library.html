@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} · {{ app_name }}{% endblock %}
+{% block toolbar %}
+<div class="toolbar">
+  <div class="toolbar__inner">
+    <form class="filter-form" method="get" action="/library" role="search">
+      <div class="field field--inline">
+        <label class="label label--visually-hidden" for="q">Search the shelf</label>
+        <input
+          class="input input--search"
+          id="q"
+          name="q"
+          type="search"
+          value="{{ search_term }}"
+          placeholder="Search title, author or narrator"
+          autocomplete="off"
+        />
+      </div>
+      <div class="field field--inline">
+        <label class="label label--visually-hidden" for="series">Series</label>
+        <select class="select" id="series" name="series" data-auto-submit>
+          <option value="">All series</option>
+          {% for name in series_options %}
+          <option value="{{ name }}"{% if name == selected_series %} selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="btn btn--ghost btn--small" type="submit">Filter</button>
+      {% if search_term or selected_series %}
+      <a class="link" href="/library">Clear filters</a>
+      {% endif %}
+    </form>
+    <span class="toolbar__count">{{ books|length }} book{% if books|length != 1 %}s{% endif %}</span>
+  </div>
+</div>
+{% endblock %}
+{% block content %}
+<div class="page">
+  <header class="page-head">
+    <div class="page-head__text">
+      <p class="eyebrow">{{ current_user.household.name }}</p>
+      <h1 class="page-title">Library</h1>
+      <p class="page-lede">
+        {% if search_term or selected_series %}
+          Filtered shelf{% if search_term %} for “{{ search_term }}”{% endif %}{% if selected_series %} in {{ selected_series }}{% endif %}.
+        {% else %}
+          Every audiobook the household owns, with its narrator, series and listening progress.
+        {% endif %}
+      </p>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn--primary" href="/audiobooks/new">Add audiobook</a>
+    </div>
+  </header>
+
+  {% if series %}
+  <section class="panel series-strip" aria-labelledby="series-strip-heading">
+    <div class="panel__head">
+      <h2 class="panel__title" id="series-strip-heading">Series on this shelf</h2>
+      <span class="meta">Chapters finished by you</span>
+    </div>
+    <div class="series-strip__grid">
+      {% for bar in series %}
+      {% include "partials/series_progress.html" %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if books %}
+  <ul class="shelf" aria-label="Audiobooks">
+    {% for book in books %}
+    {% set book_progress = progress_by_book[book.id] %}
+    <li class="shelf-row">
+      <div class="cover" style="--cover: {{ book.cover_color }}" aria-hidden="true">
+        <span>{{ book.monogram }}</span>
+      </div>
+      <div class="shelf-row__main">
+        <h2 class="shelf-row__title"><a href="/audiobooks/{{ book.id }}">{{ book.title }}</a></h2>
+        <p class="shelf-row__byline">{{ book.author }} · Narrated by {{ book.narrator }}</p>
+        <div class="shelf-row__badges">
+          {% if book.series_name %}
+          <span class="badge badge--series">
+            {{ book.series_name }}{% if book.series_index %} · Book {{ book.series_index }}{% endif %}
+          </span>
+          {% endif %}
+          <span class="badge">{{ book.chapters|length }} chapter{% if book.chapters|length != 1 %}s{% endif %}</span>
+          <span class="badge">{{ book.total_duration_seconds|minutes }}</span>
+        </div>
+      </div>
+      <div class="shelf-row__progress">
+        <div class="bar bar--thin" role="progressbar" aria-valuenow="{{ book_progress.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ book.title }} progress">
+          <span class="bar__fill" style="width: {{ book_progress.percent }}%"></span>
+        </div>
+        <span class="meta">{{ book_progress.label }} · {{ book_progress.percent }}%</span>
+      </div>
+      <div class="shelf-row__actions">
+        {% if resume_by_book.get(book.id) %}
+        <a class="btn btn--primary btn--small" href="/chapters/{{ resume_by_book[book.id] }}">
+          {% if book_progress.percent == 0 %}Start{% else %}Resume{% endif %}
+        </a>
+        {% else %}
+        <span class="badge badge--done">Finished</span>
+        {% endif %}
+        <a class="btn btn--ghost btn--small" href="/audiobooks/{{ book.id }}">Open</a>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% elif has_library %}
+  <section class="empty">
+    <h2 class="empty__title">No matches on this shelf</h2>
+    <p class="empty__text">
+      Nothing matched{% if search_term %} “{{ search_term }}”{% endif %}{% if selected_series %} in {{ selected_series }}{% endif %}.
+      Try a narrator, an author, or clear the filters.
+    </p>
+    <div class="page-actions page-actions--start">
+      <a class="btn btn--ghost" href="/library">Clear filters</a>
+      <a class="btn btn--primary" href="/audiobooks/new">Add audiobook</a>
+    </div>
+  </section>
+  {% else %}
+  <section class="empty">
+    <h2 class="empty__title">The shelf is empty</h2>
+    <p class="empty__text">Add the first audiobook — title, author, narrator and a few chapters — and it appears here for the whole household.</p>
+    <a class="btn btn--primary" href="/audiobooks/new">Add audiobook</a>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

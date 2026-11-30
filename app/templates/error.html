@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page page--narrow">
+  <section class="empty empty--error">
+    <p class="eyebrow">404</p>
+    <h1 class="page-title">{{ heading }}</h1>
+    <p class="empty__text">{{ message }}</p>
+    <div class="page-actions page-actions--start">
+      <a class="btn btn--primary" href="{% if current_user %}/library{% else %}/login{% endif %}">
+        {% if current_user %}Back to the library{% else %}Log in{% endif %}
+      </a>
+      {% if current_user %}
+      <a class="btn btn--ghost" href="/dashboard">Dashboard</a>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

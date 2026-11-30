@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page page--narrow">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href="/library">Library</a>
+    <span aria-hidden="true">/</span>
+    <a href="/audiobooks/{{ audiobook.id }}">{{ audiobook.title }}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Chapter {{ chapter_position }}</span>
+  </nav>
+
+  <header class="page-head">
+    <div class="page-head__text">
+      <p class="eyebrow">{{ audiobook.title }} · Chapter {{ chapter_position }} of {{ chapter_count }}</p>
+      <h1 class="page-title">{{ chapter.title }}</h1>
+      <p class="page-lede">Narrated by {{ audiobook.narrator }} · {{ chapter.duration_seconds|duration }} long</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn--ghost" href="/audiobooks/{{ audiobook.id }}">Back to audiobook</a>
+    </div>
+  </header>
+
+  {% if error %}
+  <p class="alert alert--error" role="alert">{{ error }}</p>
+  {% endif %}
+
+  <section class="panel progress-panel" aria-labelledby="progress-heading">
+    <div class="panel__head">
+      <h2 class="panel__title" id="progress-heading">Listening position</h2>
+      <div class="progress-panel__status">
+        {% set state = state %}{% set progress = progress %}
+        {% include "partials/progress_badge.html" %}
+        {% if progress %}
+        <span class="meta">Saved {{ progress.updated_at|relative }}</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <form class="progress-form" method="post" action="/chapters/{{ chapter.id }}/progress" data-progress-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+
+      <div class="field">
+        <label class="label" for="position_slider">Drag to the spot you reached</label>
+        <input
+          class="range"
+          id="position_slider"
+          name="position_slider"
+          type="range"
+          min="0"
+          max="{{ chapter.duration_seconds }}"
+          step="1"
+          value="{{ submitted_position }}"
+          data-position-range
+        />
+        <div class="range-scale" aria-hidden="true">
+          <span>0:00</span>
+          <span>{{ chapter.duration_seconds|duration }}</span>
+        </div>
+      </div>
+
+      <div class="progress-form__row">
+        <div class="field field--narrow">
+          <label class="label" for="position_seconds">Exact position (seconds)</label>
+          <input
+            class="input"
+            id="position_seconds"
+            name="position_seconds"
+            type="number"
+            min="0"
+            max="{{ chapter.duration_seconds }}"
+            step="1"
+            inputmode="numeric"
+            value="{{ submitted_position }}"
+            data-position-number
+          />
+        </div>
+        <p class="progress-form__readout" data-position-label>{{ submitted_position|duration }} of {{ chapter.duration_seconds|duration }}</p>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn--primary" type="submit" name="action" value="save">Save position</button>
+        {% if completed %}
+        <button class="btn btn--ghost" type="submit" name="action" value="reopen">Reopen chapter</button>
+        {% else %}
+        <button class="btn btn--ghost" type="submit" name="action" value="complete">Mark complete</button>
+        {% endif %}
+      </div>
+    </form>
+
+    <nav class="chapter-nav" aria-label="Chapter navigation">
+      {% if previous_chapter %}
+      <a class="chapter-nav__link" href="/chapters/{{ previous_chapter.id }}">
+        <span class="chapter-nav__dir">Previous</span>
+        <span class="chapter-nav__title">{{ previous_chapter.title }}</span>
+      </a>
+      {% else %}
+      <span class="chapter-nav__spacer" aria-hidden="true"></span>
+      {% endif %}
+      {% if next_chapter %}
+      <a class="chapter-nav__link chapter-nav__link--next" href="/chapters/{{ next_chapter.id }}">
+        <span class="chapter-nav__dir">Next</span>
+        <span class="chapter-nav__title">{{ next_chapter.title }}</span>
+      </a>
+      {% else %}
+      <span class="chapter-nav__spacer" aria-hidden="true"></span>
+      {% endif %}
+    </nav>
+  </section>
+</div>
+{% endblock %}

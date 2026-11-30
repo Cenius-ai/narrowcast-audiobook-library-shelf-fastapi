@@ -1,0 +1,7 @@
+{% if state == "completed" %}
+<span class="badge badge--done">Completed</span>
+{% elif state == "in-progress" %}
+<span class="badge badge--progress">Resume at {{ progress.position_seconds|duration }}</span>
+{% else %}
+<span class="badge badge--idle">Not started</span>
+{% endif %}

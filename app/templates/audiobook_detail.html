@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href="/library">Library</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ audiobook.title }}</span>
+  </nav>
+
+  <header class="detail-head">
+    <div class="cover cover--lg" style="--cover: {{ audiobook.cover_color }}" aria-hidden="true">
+      <span>{{ audiobook.monogram }}</span>
+    </div>
+    <div class="detail-head__main">
+      <h1 class="page-title">{{ audiobook.title }}</h1>
+      <p class="detail-sub">{{ audiobook.author }} · Narrated by {{ audiobook.narrator }}</p>
+      <div class="detail-badges">
+        {% if audiobook.series_name %}
+        <span class="badge badge--series">
+          {{ audiobook.series_name }}{% if audiobook.series_index %} · Book {{ audiobook.series_index }}{% endif %}
+        </span>
+        {% endif %}
+        <span class="badge">{{ audiobook.chapters|length }} chapter{% if audiobook.chapters|length != 1 %}s{% endif %}</span>
+        <span class="badge">{{ audiobook.total_duration_seconds|minutes }}</span>
+        <span class="badge">Added {{ audiobook.created_at|relative }}</span>
+      </div>
+      {% if audiobook.description %}
+      <p class="detail-desc">{{ audiobook.description }}</p>
+      {% endif %}
+
+      <div class="progress-summary">
+        <div class="progress-summary__head">
+          <span class="progress-summary__label">Your progress</span>
+          <span class="meta">{{ progress.label }} · {{ progress.percent }}%</span>
+        </div>
+        <div class="bar" role="progressbar" aria-valuenow="{{ progress.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="Your progress in {{ audiobook.title }}">
+          <span class="bar__fill" style="width: {{ progress.percent }}%"></span>
+        </div>
+      </div>
+
+      {% if series_bar %}
+      {% set bar = series_bar %}
+      {% include "partials/series_progress.html" %}
+      {% endif %}
+    </div>
+    <div class="detail-actions">
+      <a class="btn btn--ghost" href="/audiobooks/{{ audiobook.id }}/edit">Edit audiobook</a>
+      <form
+        class="inline-form"
+        method="post"
+        action="/audiobooks/{{ audiobook.id }}/delete"
+        data-confirm="Delete “{{ audiobook.title }}”? Its chapters, progress and collection entries go with it."
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <button class="btn btn--danger btn--small" type="submit">Delete audiobook</button>
+      </form>
+    </div>
+  </header>
+
+  <section class="panel" id="chapters" aria-labelledby="chapters-heading">
+    <div class="panel__head">
+      <h2 class="panel__title" id="chapters-heading">Chapters</h2>
+      <span class="meta">{{ audiobook.total_duration_seconds|minutes }} total</span>
+    </div>
+
+    {% if chapters %}
+    <ol class="chapter-list">
+      {% for row in chapters %}
+      <li class="chapter-row">
+        <span class="chapter-row__num" aria-hidden="true">{{ row.chapter.number }}</span>
+        <div class="chapter-row__main">
+          <a class="chapter-row__title" href="/chapters/{{ row.chapter.id }}">{{ row.chapter.title }}</a>
+          <span class="meta">
+            {{ row.chapter.duration_seconds|duration }}
+            {% if row.state == "in-progress" %}· saved at {{ row.progress.position_seconds|duration }}{% endif %}
+          </span>
+        </div>
+        <div class="chapter-row__progress">
+          <div class="bar bar--thin">
+            <span class="bar__fill" style="width: {{ row.percent }}%"></span>
+          </div>
+        </div>
+        <div class="chapter-row__state">
+          {% set state = row.state %}{% set progress = row.progress %}
+          {% include "partials/progress_badge.html" %}
+        </div>
+        <a class="btn btn--ghost btn--small" href="/chapters/{{ row.chapter.id }}">
+          {% if row.state == "completed" %}Review{% elif row.state == "in-progress" %}Resume{% else %}Start{% endif %}
+        </a>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <div class="empty empty--inline">
+      <p class="empty__text">This audiobook has no chapters yet. Add a chapter row to start tracking listening.</p>
+      <a class="btn btn--ghost btn--small" href="/audiobooks/{{ audiobook.id }}/edit">Edit audiobook</a>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

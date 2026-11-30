@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Log in · {{ app_name }}{% endblock %}
+{% block body_class %}body--auth{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <section class="auth-card" aria-labelledby="login-heading">
+    <p class="eyebrow">Narrowcast</p>
+    <h1 class="auth-title" id="login-heading">Audiobook Library Shelf</h1>
+    <p class="auth-lede">One quiet shelf for the household: narrators, chapters, resume points and shared collections.</p>
+
+    {% if banner %}
+    <p class="alert alert--error" role="alert">{{ banner }}</p>
+    {% endif %}
+
+    {% if next_path and next_path != "/dashboard" %}
+    <p class="help">Sign in and we'll take you back to the page you asked for.</p>
+    {% endif %}
+
+    <form method="post" action="/login" class="form" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <input type="hidden" name="next" value="{{ next_path }}" />
+
+      <div class="field{% if errors.email %} field--invalid{% endif %}">
+        <label class="label" for="email">Email</label>
+        <input
+          class="input"
+          id="email"
+          name="email"
+          type="email"
+          value="{{ values.email }}"
+          autocomplete="username"
+          inputmode="email"
+          required
+          {% if errors.email %}aria-invalid="true" aria-describedby="email-error"{% endif %}
+        />
+        {% if errors.email %}<p class="field-error" id="email-error">{{ errors.email }}</p>{% endif %}
+      </div>
+
+      <div class="field{% if errors.password %} field--invalid{% endif %}">
+        <label class="label" for="password">Password</label>
+        <div class="input-group">
+          <input
+            class="input"
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+            {% if errors.password %}aria-invalid="true" aria-describedby="password-error"{% endif %}
+          />
+          <button
+            type="button"
+            class="input-group__toggle"
+            data-password-toggle="password"
+            aria-controls="password"
+            aria-pressed="false"
+          >Show</button>
+        </div>
+        {% if errors.password %}<p class="field-error" id="password-error">{{ errors.password }}</p>{% endif %}
+      </div>
+
+      <button class="btn btn--primary btn--block" type="submit">Log in</button>
+    </form>
+
+    <div class="demo-chip">
+      <span class="demo-chip__text">Demo: {{ demo_email }} / {{ demo_password }}</span>
+      <button
+        type="button"
+        class="btn btn--ghost btn--small"
+        data-demo-fill
+        data-email="{{ demo_email }}"
+        data-password="{{ demo_password }}"
+      >Fill demo login</button>
+    </div>
+
+    <p class="auth-alt">New to Narrowcast? <a href="/signup">Create a household shelf</a></p>
+  </section>
+</div>
+{% endblock %}

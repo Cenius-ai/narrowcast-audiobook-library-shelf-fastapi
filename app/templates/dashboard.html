@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page">
+  <header class="page-head">
+    <div class="page-head__text">
+      <p class="eyebrow">{{ current_user.household.name }}</p>
+      <h1 class="page-title">{{ greeting }}, {{ current_user.display_name.split(" ")[0] }}</h1>
+      <p class="page-lede">Here is where the household left off listening.</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn--ghost" href="/library">Browse library</a>
+      <a class="btn btn--primary" href="/audiobooks/new">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        Add audiobook
+      </a>
+    </div>
+  </header>
+
+  <section class="stat-strip" aria-label="Household snapshot">
+    <div class="stat">
+      <span class="stat__value">{{ stats.book_count }}</span>
+      <span class="stat__label">Audiobooks on the shelf</span>
+    </div>
+    <div class="stat">
+      <span class="stat__value">{{ stats.in_progress }}</span>
+      <span class="stat__label">Chapters in progress</span>
+    </div>
+    <div class="stat">
+      <span class="stat__value">{{ stats.chapters_completed }}</span>
+      <span class="stat__label">Chapters finished</span>
+    </div>
+    <div class="stat">
+      <span class="stat__value">{{ stats.listening_label }}</span>
+      <span class="stat__label">Saved listening</span>
+    </div>
+  </section>
+
+  {% if stats.book_count == 0 %}
+  <section class="empty" aria-labelledby="empty-heading">
+    <h2 class="empty__title" id="empty-heading">The shelf is empty</h2>
+    <p class="empty__text">Add the first audiobook to start tracking chapters, resume points and shared collections.</p>
+    <a class="btn btn--primary" href="/audiobooks/new">Add the first audiobook</a>
+  </section>
+  {% else %}
+  <div class="dashboard-grid">
+    <section class="panel" aria-labelledby="continue-heading">
+      <div class="panel__head">
+        <h2 class="panel__title" id="continue-heading">Continue listening</h2>
+        <a class="link" href="/library">All books</a>
+      </div>
+      {% if listening %}
+      <ul class="stack">
+        {% for entry in listening %}
+        <li class="list-row">
+          <div class="cover cover--sm" style="--cover: {{ entry.audiobook.cover_color }}" aria-hidden="true">
+            <span>{{ entry.audiobook.monogram }}</span>
+          </div>
+          <div class="list-row__main">
+            <a class="list-row__title" href="/audiobooks/{{ entry.audiobook.id }}">{{ entry.audiobook.title }}</a>
+            <p class="meta">{{ entry.chapter.number }}. {{ entry.chapter.title }} · {{ entry.position_label }} of {{ entry.duration_label }}</p>
+            <div class="bar bar--thin" role="progressbar" aria-valuenow="{{ entry.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ entry.chapter.title }} position">
+              <span class="bar__fill" style="width: {{ entry.percent }}%"></span>
+            </div>
+          </div>
+          <a class="btn btn--primary btn--small" href="/chapters/{{ entry.chapter.id }}">Resume</a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty empty--inline">
+        <p class="empty__text">Nothing in progress. Open a chapter and save a position to pin it here.</p>
+        <a class="btn btn--ghost btn--small" href="/library">Find a chapter</a>
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="panel" aria-labelledby="series-heading">
+      <div class="panel__head">
+        <h2 class="panel__title" id="series-heading">Series momentum</h2>
+        <span class="meta">Chapters finished per series</span>
+      </div>
+      {% if series %}
+      <ul class="stack">
+        {% for bar in series %}
+        <li>
+          {% include "partials/series_progress.html" %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty empty--inline">
+        <p class="empty__text">No series yet. Give an audiobook a series name when you add or edit it.</p>
+        <a class="btn btn--ghost btn--small" href="/audiobooks/new">Add audiobook</a>
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="panel panel--wide" aria-labelledby="collections-heading">
+      <div class="panel__head">
+        <h2 class="panel__title" id="collections-heading">Household collections</h2>
+        <a class="link" href="/collections">Manage collections</a>
+      </div>
+      {% if collections %}
+      <ul class="collection-cards">
+        {% for collection in collections %}
+        <li class="collection-card">
+          <a class="collection-card__name" href="/collections/{{ collection.id }}">{{ collection.name }}</a>
+          {% if collection.description %}
+          <p class="collection-card__desc">{{ collection.description }}</p>
+          {% endif %}
+          <p class="meta">{{ collection.items|length }} audiobook{% if collection.items|length != 1 %}s{% endif %} · shared with everyone in {{ current_user.household.name }}</p>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty empty--inline">
+        <p class="empty__text">No collections yet. Group a few audiobooks for the next road trip.</p>
+        <a class="btn btn--ghost btn--small" href="/collections">Create a collection</a>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

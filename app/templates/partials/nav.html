@@ -1,0 +1,39 @@
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="/dashboard">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.5 5.2A2.2 2.2 0 0 1 6.7 3H19v15.4H6.7a2.2 2.2 0 0 0-2.2 2.2z" />
+          <path d="M8.2 7.1h6.6M8.2 10.4h6.6M8.2 13.7h3.9" />
+        </svg>
+      </span>
+      <span class="brand__text">
+        <span class="brand__name">Narrowcast</span>
+        <span class="brand__sub">Audiobook Library Shelf</span>
+      </span>
+    </a>
+
+    <nav class="topnav" aria-label="Primary">
+      <a class="topnav__link" href="/dashboard"{% if current_path == "/dashboard" %} aria-current="page"{% endif %}>Dashboard</a>
+      <a class="topnav__link" href="/library"{% if current_path.startswith("/library") or current_path.startswith("/audiobooks") or current_path.startswith("/chapters") %} aria-current="page"{% endif %}>Library</a>
+      <a class="topnav__link" href="/collections"{% if current_path.startswith("/collections") %} aria-current="page"{% endif %}>Collections</a>
+      <a class="topnav__link topnav__link--add" href="/audiobooks/new"{% if current_path == "/audiobooks/new" %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        Add audiobook
+      </a>
+    </nav>
+
+    <div class="topbar__user">
+      <span class="identity">
+        <span class="identity__name">{{ current_user.display_name }}</span>
+        <span class="identity__household">{{ current_user.household.name }}</span>
+      </span>
+      <form class="inline-form" method="post" action="/logout">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <button class="btn btn--ghost btn--small" type="submit">Log out</button>
+      </form>
+    </div>
+  </div>
+</header>

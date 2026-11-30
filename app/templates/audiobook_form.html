@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href="/library">Library</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{% if mode == "create" %}New audiobook{% else %}{{ audiobook.title }}{% endif %}</span>
+  </nav>
+
+  <header class="page-head">
+    <div class="page-head__text">
+      <p class="eyebrow">{% if mode == "create" %}New audiobook{% else %}Editing{% endif %}</p>
+      <h1 class="page-title">{% if mode == "create" %}Add an audiobook{% else %}{{ audiobook.title }}{% endif %}</h1>
+      <p class="page-lede">Metadata on the left, chapter rows on the right. Chapter length is in minutes.</p>
+    </div>
+  </header>
+
+  {% if errors %}
+  <p class="alert alert--error" role="alert">
+    <strong>Check the highlighted fields.</strong>
+  </p>
+  {% endif %}
+
+  <form
+    class="book-form"
+    method="post"
+    action="{% if mode == 'create' %}/audiobooks{% else %}/audiobooks/{{ audiobook.id }}{% endif %}"
+    novalidate
+  >
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+
+    <div class="book-form__grid">
+      <section class="panel" aria-labelledby="metadata-heading">
+        <div class="panel__head">
+          <h2 class="panel__title" id="metadata-heading">Metadata</h2>
+        </div>
+
+        <div class="field{% if errors.title %} field--invalid{% endif %}">
+          <label class="label" for="title">Title</label>
+          <input class="input" id="title" name="title" type="text" value="{{ draft.title }}" required
+            {% if errors.title %}aria-invalid="true" aria-describedby="title-error"{% endif %} />
+          {% if errors.title %}<p class="field-error" id="title-error">{{ errors.title }}</p>{% endif %}
+        </div>
+
+        <div class="field{% if errors.author %} field--invalid{% endif %}">
+          <label class="label" for="author">Author</label>
+          <input class="input" id="author" name="author" type="text" value="{{ draft.author }}" required
+            {% if errors.author %}aria-invalid="true" aria-describedby="author-error"{% endif %} />
+          {% if errors.author %}<p class="field-error" id="author-error">{{ errors.author }}</p>{% endif %}
+        </div>
+
+        <div class="field{% if errors.narrator %} field--invalid{% endif %}">
+          <label class="label" for="narrator">Narrator</label>
+          <input class="input" id="narrator" name="narrator" type="text" value="{{ draft.narrator }}" required
+            {% if errors.narrator %}aria-invalid="true" aria-describedby="narrator-error"{% endif %} />
+          {% if errors.narrator %}<p class="field-error" id="narrator-error">{{ errors.narrator }}</p>{% endif %}
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="label" for="series_name">Series <span class="label__hint">(optional)</span></label>
+            <input class="input" id="series_name" name="series_name" type="text" value="{{ draft.series_name }}" />
+          </div>
+          <div class="field field--narrow{% if errors.series_index %} field--invalid{% endif %}">
+            <label class="label" for="series_index">Book number</label>
+            <input class="input" id="series_index" name="series_index" type="number" min="1" max="999" step="1"
+              value="{{ draft.series_index }}"
+              {% if errors.series_index %}aria-invalid="true" aria-describedby="series-index-error"{% endif %} />
+            {% if errors.series_index %}<p class="field-error" id="series-index-error">{{ errors.series_index }}</p>{% endif %}
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="cover_color">Cover colour</label>
+          <select class="select" id="cover_color" name="cover_color">
+            {% for value, label in cover_colors %}
+            <option value="{{ value }}"{% if value == draft.cover_color %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <p class="help">Covers are drawn locally — no image uploads, no remote assets.</p>
+        </div>
+
+        <div class="field">
+          <label class="label" for="description">Description <span class="label__hint">(optional)</span></label>
+          <textarea class="textarea" id="description" name="description" rows="4">{{ draft.description }}</textarea>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="chapters-heading">
+        <div class="panel__head">
+          <h2 class="panel__title" id="chapters-heading">Chapters</h2>
+          <span class="meta">Leave a row blank to skip it</span>
+        </div>
+
+        <ol class="chapter-editor" data-chapter-rows data-next-index="{{ draft.chapters|length }}">
+          {% for chapter in draft.chapters %}
+          {% set row_index = loop.index0 %}
+          <li class="chapter-editor__row" data-chapter-row>
+            <span class="chapter-editor__index" data-chapter-index aria-hidden="true">{{ loop.index }}</span>
+            <div class="field">
+              <label class="label" for="chapter_title_{{ row_index }}">Chapter title</label>
+              <input class="input" id="chapter_title_{{ row_index }}" name="chapter_title" type="text" value="{{ chapter.title }}" />
+            </div>
+            <div class="field field--narrow">
+              <label class="label" for="chapter_minutes_{{ row_index }}">Length (minutes)</label>
+              <input class="input" id="chapter_minutes_{{ row_index }}" name="chapter_minutes" type="number" min="1" max="600" step="1" inputmode="numeric" value="{{ chapter.minutes }}" />
+            </div>
+            <button type="button" class="btn btn--ghost btn--small chapter-editor__remove" data-remove-chapter>Remove</button>
+            {% if chapter.error %}<p class="field-error">{{ chapter.error }}</p>{% endif %}
+          </li>
+          {% endfor %}
+        </ol>
+
+        <button type="button" class="btn btn--ghost btn--small" data-add-chapter>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Add chapter row
+        </button>
+      </section>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">
+        {% if mode == "create" %}Add audiobook{% else %}Save changes{% endif %}
+      </button>
+      <a class="btn btn--ghost" href="{% if mode == 'create' %}/library{% else %}/audiobooks/{{ audiobook.id }}{% endif %}">Cancel</a>
+      {% if mode == "edit" %}
+      <a class="link" href="#delete-audiobook">Delete this audiobook</a>
+      {% endif %}
+    </div>
+  </form>
+
+  {% if mode == "edit" %}
+  <section class="panel" id="delete-audiobook" aria-labelledby="delete-heading">
+    <div class="panel__head">
+      <h2 class="panel__title" id="delete-heading">Delete this audiobook</h2>
+    </div>
+    <p class="empty__text">Deleting removes the chapters, every listener's progress and its collection entries. The books stay untouched otherwise.</p>
+    <form
+      class="inline-form"
+      method="post"
+      action="/audiobooks/{{ audiobook.id }}/delete"
+      data-confirm="Delete “{{ audiobook.title }}”? Its chapters, progress and collection entries go with it."
+    >
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <button class="btn btn--danger" type="submit">Delete “{{ audiobook.title }}”</button>
+    </form>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

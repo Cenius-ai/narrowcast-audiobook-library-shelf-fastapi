@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Create your household · {{ app_name }}{% endblock %}
+{% block body_class %}body--auth{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <section class="auth-card" aria-labelledby="signup-heading">
+    <p class="eyebrow">Narrowcast</p>
+    <h1 class="auth-title" id="signup-heading">Create your household shelf</h1>
+    <p class="auth-lede">A new household starts with an empty shelf and its own private collections.</p>
+
+    <form method="post" action="/signup" class="form" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+
+      <div class="field{% if errors.display_name %} field--invalid{% endif %}">
+        <label class="label" for="display_name">Your name</label>
+        <input
+          class="input"
+          id="display_name"
+          name="display_name"
+          type="text"
+          value="{{ values.display_name }}"
+          autocomplete="name"
+          required
+          {% if errors.display_name %}aria-invalid="true" aria-describedby="display-name-error"{% endif %}
+        />
+        {% if errors.display_name %}<p class="field-error" id="display-name-error">{{ errors.display_name }}</p>{% endif %}
+      </div>
+
+      <div class="field">
+        <label class="label" for="household_name">Household name <span class="label__hint">(optional)</span></label>
+        <input
+          class="input"
+          id="household_name"
+          name="household_name"
+          type="text"
+          value="{{ values.household_name }}"
+          placeholder="Marlowe House"
+        />
+      </div>
+
+      <div class="field{% if errors.email %} field--invalid{% endif %}">
+        <label class="label" for="email">Email</label>
+        <input
+          class="input"
+          id="email"
+          name="email"
+          type="email"
+          value="{{ values.email }}"
+          autocomplete="username"
+          inputmode="email"
+          required
+          {% if errors.email %}aria-invalid="true" aria-describedby="email-error"{% endif %}
+        />
+        {% if errors.email %}<p class="field-error" id="email-error">{{ errors.email }}</p>{% endif %}
+      </div>
+
+      <div class="field{% if errors.password %} field--invalid{% endif %}">
+        <label class="label" for="password">Password</label>
+        <div class="input-group">
+          <input
+            class="input"
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="new-password"
+            required
+            minlength="8"
+            {% if errors.password %}aria-invalid="true" aria-describedby="password-error"{% endif %}
+          />
+          <button
+            type="button"
+            class="input-group__toggle"
+            data-password-toggle="password"
+            aria-controls="password"
+            aria-pressed="false"
+          >Show</button>
+        </div>
+        {% if errors.password %}
+        <p class="field-error" id="password-error">{{ errors.password }}</p>
+        {% else %}
+        <p class="help">At least 8 characters. Stored as a PBKDF2-SHA256 hash.</p>
+        {% endif %}
+      </div>
+
+      <button class="btn btn--primary btn--block" type="submit">Create household</button>
+    </form>
+
+    <p class="auth-alt">Already have a shelf? <a href="/login">Log in</a></p>
+  </section>
+</div>
+{% endblock %}

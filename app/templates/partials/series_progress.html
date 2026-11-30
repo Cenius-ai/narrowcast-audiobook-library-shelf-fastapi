@@ -1,0 +1,17 @@
+<div class="series-progress" data-series-progress>
+  <div class="series-progress__head">
+    <span class="series-progress__name">{{ bar.series_name }}</span>
+    <span class="series-progress__count">{{ bar.label }}</span>
+  </div>
+  <div
+    class="bar"
+    role="progressbar"
+    aria-valuenow="{{ bar.percent }}"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-label="{{ bar.series_name }} progress"
+  >
+    <span class="bar__fill" style="width: {{ bar.percent }}%"></span>
+  </div>
+  <p class="series-progress__meta">{{ bar.percent }}% complete · {{ bar.book_count }} book{% if bar.book_count != 1 %}s{% endif %} in the series</p>
+</div>

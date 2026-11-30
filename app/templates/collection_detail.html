@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href="/collections">Collections</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ collection.name }}</span>
+  </nav>
+
+  <header class="page-head">
+    <div class="page-head__text">
+      <p class="eyebrow">Shared with {{ current_user.household.name }}</p>
+      <h1 class="page-title">{{ collection.name }}</h1>
+      {% if collection.description %}
+      <p class="page-lede">{{ collection.description }}</p>
+      {% endif %}
+      <p class="meta">
+        {{ items|length }} audiobook{% if items|length != 1 %}s{% endif %} · created {{ collection.created_at|relative }}
+      </p>
+    </div>
+    <div class="page-actions">
+      <form
+        class="inline-form"
+        method="post"
+        action="/collections/{{ collection.id }}/delete"
+        data-confirm="Delete the “{{ collection.name }}” collection? The audiobooks stay on the shelf."
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <button class="btn btn--danger btn--small" type="submit">Delete collection</button>
+      </form>
+    </div>
+  </header>
+
+  {% if error %}
+  <p class="alert alert--error" role="alert">{{ error }}</p>
+  {% endif %}
+
+  <div class="split">
+    <section class="panel" aria-labelledby="items-heading">
+      <div class="panel__head">
+        <h2 class="panel__title" id="items-heading">In this collection</h2>
+      </div>
+
+      {% if items %}
+      <ul class="stack">
+        {% for item in items %}
+        {% set book = item.audiobook %}
+        <li class="collection-item">
+          <div class="cover cover--sm" style="--cover: {{ book.cover_color }}" aria-hidden="true">
+            <span>{{ book.monogram }}</span>
+          </div>
+          <div class="collection-item__main">
+            <a class="list-row__title" href="/audiobooks/{{ book.id }}">{{ book.title }}</a>
+            <p class="meta">{{ book.author }} · Narrated by {{ book.narrator }}</p>
+            <p class="meta">{{ progress_by_book[book.id].label }} · {{ progress_by_book[book.id].percent }}%</p>
+          </div>
+          <form class="inline-form" method="post" action="/collections/{{ collection.id }}/items/{{ book.id }}/delete">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+            <button class="btn btn--ghost btn--small" type="submit">Remove</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty empty--inline">
+        <h3 class="empty__title">Nothing here yet</h3>
+        <p class="empty__text">Add an audiobook from the household shelf to fill this collection.</p>
+      </div>
+      {% endif %}
+    </section>
+
+    <aside class="panel panel--aside" aria-labelledby="add-heading">
+      <div class="panel__head">
+        <h2 class="panel__title" id="add-heading">Add an audiobook</h2>
+      </div>
+      {% if available_books %}
+      <form class="form" method="post" action="/collections/{{ collection.id }}/items">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <div class="field">
+          <label class="label" for="audiobook_id">Audiobook</label>
+          <select class="select" id="audiobook_id" name="audiobook_id" required>
+            {% for book in available_books %}
+            <option value="{{ book.id }}">{{ book.title }} — {{ book.author }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button class="btn btn--primary btn--block" type="submit">Add to collection</button>
+      </form>
+      {% else %}
+      <div class="empty empty--inline">
+        <p class="empty__text">Every audiobook on the shelf is already in this collection.</p>
+        <a class="btn btn--ghost btn--small" href="/audiobooks/new">Add a new audiobook</a>
+      </div>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% if flash_messages %}
+<div class="flash-stack">
+  {% for message in flash_messages %}
+  <p class="flash flash--{{ message.category }}" role="status">
+    {% if message.category == "success" %}
+    <svg class="flash__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
+    {% endif %}
+    <span>{{ message.message }}</span>
+  </p>
+  {% endfor %}
+</div>
+{% endif %}
