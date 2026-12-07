@@ -33,7 +33,7 @@ See [`INSTALL.md`](INSTALL.md) for full setup and usage instructions.
 
 ## Architecture
 
-Open the repo and you'll find a complete FastAPI application (76 files). Top-level layout: `app/`, `data/`, `tests/`. `install.sh` takes care of packages and initial data in a single pass; nothing else is required before launching. Installation walkthrough: [`INSTALL.md`](INSTALL.md).
+Open the repo and you'll find a complete FastAPI application (63 files). Top-level layout: `app/`, `data/`, `tests/`. `install.sh` takes care of packages and initial data in a single pass; nothing else is required before launching. Installation walkthrough: [`INSTALL.md`](INSTALL.md).
 
 ## Features
 
